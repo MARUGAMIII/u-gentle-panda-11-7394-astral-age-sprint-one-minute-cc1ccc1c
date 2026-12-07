@@ -1,0 +1,22 @@
+name: import-video
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download video and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release download video-upload --pattern video.mp4 --clobber
+          ls -l video.mp4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add video.mp4
+          git rm .github/workflows/import-video.yml
+          git commit -m "Add video.mp4"
+          git push
